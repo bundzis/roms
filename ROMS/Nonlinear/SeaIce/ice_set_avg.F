@@ -57,7 +57,7 @@
       CALL ice_set_avg_tile (ng, tile, model,                           &
      &                       LBi, UBi, LBj, UBj,                        &
      &                       IminS, ImaxS, JminS, JmaxS,                &
-     &                       IOUT)
+     &                       ICE_OUT)
 
 # ifdef PROFILE
       CALL wclock_off (ng, model, 5, __LINE__, MyFile)
