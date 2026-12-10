@@ -505,7 +505,7 @@
 #  define NOUT nrhs(ng)
 # endif
 # ifdef ICE_MODEL
-#  define IOUT linew(ng)
+#  define ICE_OUT linew(ng)
 #  define IUOUT liunw(ng)
 #  define IEOUT lienw(ng)
 # endif

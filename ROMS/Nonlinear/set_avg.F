@@ -104,7 +104,7 @@
       CALL ice_set_avg_tile (ng, tile, iNLM,                            &
      &                       LBi, UBi, LBj, UBj,                        &
      &                       IminS, ImaxS, JminS, JmaxS,                &
-     &                       IOUT)
+     &                       ICE_OUT)
 # endif
 
 # ifdef PROFILE
