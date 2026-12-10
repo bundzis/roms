@@ -94,7 +94,7 @@
 !  Local variable declarations.
 !
       logical :: SetBC
-      logical :: update = .FALSE.
+      logical :: update
 # if defined WET_DRY
       logical :: bry_update
 # endif
@@ -116,6 +116,7 @@
       IUB=BOUNDS(ng)%UBi(my_tile)
       JLB=BOUNDS(ng)%LBj(my_tile)
       JUB=BOUNDS(ng)%UBj(my_tile)
+      update=.FALSE.
 
 # ifdef SOLVE3D
 
@@ -1155,13 +1156,13 @@
 !-----------------------------------------------------------------------
 !
 #  ifdef ANA_TCLIMA
-      IF (ANY(LtracerCLM(:,ng))) THEN
+      IF (ANY(ad_LtracerCLM(:,ng))) THEN
         CALL ana_tclima (ng, tile, iADM)
       END IF
 #  else
       ic=0
       DO itrc=1,NT(ng)
-        IF (LtracerCLM(itrc,ng)) THEN
+        IF (ad_LtracerCLM(itrc,ng)) THEN
           ic=ic+1
           CALL set_3dfldr_tile (ng, tile, iADM, idTclm(itrc),           &
      &                          LBi, UBi, LBj, UBj, 1, N(ng),           &

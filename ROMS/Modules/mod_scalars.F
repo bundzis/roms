@@ -13,9 +13,12 @@
         USE netcdf
 #endif
 !
+        implicit none
+!
         PUBLIC :: allocate_scalars
         PUBLIC :: deallocate_scalars
         PUBLIC :: initialize_scalars
+        PUBLIC
 !
 !-----------------------------------------------------------------------
 !  Multiple grid structure.
@@ -530,6 +533,13 @@
         logical, allocatable :: Lm2CLM(:)            ! 2D momentum
         logical, allocatable :: Lm3CLM(:)            ! 3D momentum
         logical, allocatable :: LtracerCLM(:,:)      ! tracers
+#ifdef ADJOINT
+        logical, allocatable :: ad_LtracerCLM(:,:)   ! ADM tracers
+#endif
+#ifdef TANGENT
+        logical, allocatable :: tl_LtracerCLM(:,:)   ! TLM tracers
+#endif
+
 !
 !  Switched to nudge to climatology fields.
 !
@@ -774,7 +784,7 @@
 !  fraction is absorbed by the bed (effectively modifying bottom
 !  tracer flux).
 !
-        real(dp), allocatable :: bot_albedo(:) 
+        real(dp), allocatable :: bot_albedo(:)
 !
 !  Grid r-factor (non-dimensional).
 !
@@ -1295,6 +1305,10 @@
 !  Background/model error covariance parameters.
 !------------------------------------------------------------------------
 !
+!  Background error (standard deviation) H(x) identifier.
+!
+        integer, parameter :: iSTD = 10
+!
 !  Logical switch to compute initial conditions, model and surface
 !  forcing error covariance normalization factors.
 !
@@ -1304,6 +1318,12 @@
 !  normalization factors.
 !
         logical,  allocatable :: CnormB(:,:)
+!
+!  Logical switch indicating processing of velocity observations like
+!  HF radar data, which require special variable changes and H(x)
+!  operators.
+!
+        logical, allocatable :: HaveUVobs(:)
 !
 !  Logical switches to process weak constraint forcing as intermittent
 !  or continuous impulses.
@@ -1344,13 +1364,13 @@
 ! free-surface contribution:
 !
 !      [0] Integrate from local bottom to the surface
-!      [1] Integrate from LNM_depth to surface or integrate from local bottom
-!          if shallower than LNM_depth
+!      [1] Integrate from LNM_depth to surface or integrate from local
+!          bottom if shallower than LNM_depth
 !
         integer :: LNM_flag
 !
-! Balance operator logical switches for state variables to consider in the
-! error covariance multivariate constraints.
+! Balance operator logical switches for state variables to consider in
+! the error covariance multivariate constraints.
 !
         logical, allocatable :: balance(:)
 !
@@ -2339,6 +2359,18 @@
         allocate ( LtracerCLM(MT,Ngrids) )
         Dmem(1)=Dmem(1)+REAL(MT*Ngrids,r8)
       END IF
+#ifdef ADJOINT
+      IF (.not.allocated(ad_LtracerCLM)) THEN
+        allocate ( ad_LtracerCLM(MT,Ngrids) )
+        Dmem(1)=Dmem(1)+REAL(MT*Ngrids,r8)
+      END IF
+#endif
+#ifdef TANGENT
+      IF (.not.allocated(tl_LtracerCLM)) THEN
+        allocate ( tl_LtracerCLM(MT,Ngrids) )
+        Dmem(1)=Dmem(1)+REAL(MT*Ngrids,r8)
+      END IF
+#endif
 
       IF (.not.allocated(Lnudging)) THEN
         allocate ( Lnudging(Ngrids) )
@@ -3277,6 +3309,11 @@
         Dmem(1)=Dmem(1)+4.0_r8*REAL(MstateVar,r8)
       END IF
 
+      IF (.not.allocated(HaveUVobs)) THEN
+        allocate ( HaveUVobs(Ngrids) )
+        Dmem(1)=Dmem(1)+REAL(Ngrids,r8)
+      END IF
+
       IF (.not.allocated(SporadicImpulse)) THEN
         allocate ( SporadicImpulse(Ngrids) )
         Dmem(1)=Dmem(1)+REAL(Ngrids,r8)
@@ -3554,9 +3591,11 @@
 !                                                                      !
 !=======================================================================
 !
+      USE mod_param, ONLY : Ngrids
+!
 !  Imported variable declarations.
 !
-      integer :: ng
+      integer, intent(in) :: ng
 
 #ifdef SUBOBJECT_DEALLOCATION
 !
@@ -3742,6 +3781,14 @@
       IF (allocated(Lm3CLM))            deallocate ( Lm3CLM )
 
       IF (allocated(LtracerCLM))        deallocate ( LtracerCLM )
+
+#ifdef ADJOINT
+      IF (allocated(ad_LtracerCLM))     deallocate ( ad_LtracerCLM )
+#endif
+
+#ifdef TANGENT
+      IF (allocated(tl_LtracerCLM))     deallocate ( tl_LtracerCLM )
+#endif
 
       IF (allocated(Lnudging))          deallocate ( Lnudging )
 
@@ -4187,6 +4234,8 @@
 
       IF (allocated(CnormB))            deallocate ( CnormB )
 
+      IF (allocated(HaveUVobs))         deallocate ( HaveUVobs )
+
       IF (allocated(SporadicImpulse))   deallocate ( SporadicImpulse )
 
       IF (allocated(FrequentImpulse))   deallocate ( FrequentImpulse )
@@ -4516,6 +4565,7 @@
         Lsediment(ng)=.TRUE.
         Lstations(ng)=.TRUE.
 #if defined FOUR_DVAR || defined VERIFICATION
+        HaveUVobs(ng)=.FALSE.
         FrequentImpulse(ng)=.FALSE.
         SporadicImpulse(ng)=.FALSE.
 #endif
@@ -4639,6 +4689,12 @@
         DO itrc=1,MT
           LnudgeTCLM(itrc,ng)=.FALSE.
           LtracerCLM(itrc,ng)=.FALSE.
+#ifdef ADJOINT
+          ad_LtracerCLM(itrc,ng)=.FALSE.
+#endif
+#ifdef TANGENT
+          tl_LtracerCLM(itrc,ng)=.FALSE.
+#endif
           LtracerSrc(itrc,ng)=.FALSE.
           LtracerSponge(itrc,ng)=.FALSE.
           ad_Akt_fac(itrc,ng)=1.0_r8

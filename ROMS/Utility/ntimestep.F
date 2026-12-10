@@ -37,6 +37,8 @@
 #endif
       USE mod_scalars
 !
+      implicit none
+!
 !  Imported variable declarations.
 !
       integer, intent(in)    :: model
@@ -49,11 +51,8 @@
 !
       integer :: extra, gn, ig, il, ng, ngm1
       integer, dimension(Ngrids) :: WindowSteps, my_Nsteps
-
-#if defined MODEL_COUPLING && !defined MCT_LIB
 !
       real(dp) :: ENDtime, NEXTtime
-#endif
 !
 !=======================================================================
 !  Set number of time steps to execute for grid "ng".
@@ -245,7 +244,7 @@
           Rsteps=MIN(Rsteps, WindowSteps(ig)+extra)
         END DO
       END IF
-
+!
       RETURN
       END SUBROUTINE ntimesteps
 
@@ -289,6 +288,8 @@
       USE mod_iounits
       USE mod_nesting
       USE mod_scalars
+!
+      implicit none
 !
 !  Imported variable declarations.
 !
