@@ -322,7 +322,7 @@
 !-----------------------------------------------------------------------
 !
       IF (DOMAIN(ng)%Southern_Edge(tile)) THEN
-        IF (LBC(isouth,isVice,ng)%radiation) THEN
+        IF (LBC(isouth,ibICE(isVice),ng)%radiation) THEN
 !
 !  Southern edge, implicit upstream radiation condition.
 !
