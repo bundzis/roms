@@ -271,13 +271,17 @@
           cff1=alb_s_wet-alb_s_dry
           cff2=-0.075                            ! alb_i_wet - alb_i_dry
           IF (Si(i,j,li_stp,isAice).gt.min_ai(ng)) THEN
-            IF (sfc_temp-273.16_r8.gt. -1.0_r8) THEN
-              alb_snow=cff1*(sfc_temp-272.16_r8)+alb_s_dry
+            ! IF (sfc_temp-273.16_r8.gt. -1.0_r8) THEN
+             !  alb_snow=cff1*(sfc_temp-272.16_r8)+alb_s_dry
+            IF (sfc_temp.gt. -1.0_r8) THEN
+              alb_snow=cff1*(sfc_temp+1.0_r8)+alb_s_dry
             ELSE
               alb_snow=alb_s_dry
             ENDIF
-            IF (sfc_temp-273.16_r8.gt. -1._r8) THEN
-              alb_ice=cff2*(sfc_temp-272.16_r8)+alb_i_dry
+            ! IF (sfc_temp-273.16_r8.gt. -1._r8) THEN
+            !   alb_ice=cff2*(sfc_temp-272.16_r8)+alb_i_dry
+            IF (sfc_temp.gt. -1._r8) THEN
+              alb_ice=cff2*(sfc_temp+1.0_r8)+alb_i_dry
             ELSE
               alb_ice=alb_i_dry
             END IF
@@ -293,14 +297,18 @@
           cff2=alb_i_wet-alb_i_dry
           IF (Si(i,j,li_stp,isAice).gt.min_ai(ng)) THEN
             IF (Si(i,j,li_stp,isHsno).gt.0.0_r8) THEN
-              IF ((sfc_temp-273.16_r8).gt.-1.0_r8) THEN
-                albedo_ice(i,j)=cff1*(sfc_temp-272.16_r8)+alb_s_dry
+              ! IF ((sfc_temp-273.16_r8).gt.-1.0_r8) THEN
+              !   albedo_ice(i,j)=cff1*(sfc_temp-272.16_r8)+alb_s_dry
+              IF (sfc_temp.gt.-1.0_r8) THEN
+                albedo_ice(i,j)=cff1*(sfc_temp+1.0_r8)+alb_s_dry
               ELSE
                 albedo_ice(i,j)=alb_s_dry
               END IF
             ELSE
-              IF ((sfc_temp-273.16_r8).gt.-1.0_r8) THEN
-                albedo_ice(i,j)=cff2*(sfc_temp-272.16_r8)+alb_i_dry
+              ! IF ((sfc_temp-273.16_r8).gt.-1.0_r8) THEN
+              !   albedo_ice(i,j)=cff2*(sfc_temp-272.16_r8)+alb_i_dry
+              IF (sfc_temp.gt.-1.0_r8) THEN
+                albedo_ice(i,j)=cff2*(sfc_temp+1.0_r8)+alb_i_dry
               ELSE
                 albedo_ice(i,j)=alb_i_dry
               END IF
